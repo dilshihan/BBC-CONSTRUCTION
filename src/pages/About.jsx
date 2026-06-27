@@ -82,22 +82,24 @@ export default function About() {
 
             <ScrollReveal direction="right">
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
-                Employee-Owned. Client-Focused. Future-Ready.
+                Saudi Heritage. Engineering Excellence. Trusted Partnerships.
               </h2>
               <p className="text-gray text-lg leading-relaxed mb-6">
-                Founded on the belief that construction should be safer, smarter, and more
-                collaborative, BBC Construction has grown from a regional builder into a national
-                leader in general contracting and engineering services.
+                BBC Construction is a Saudi commercial family business with over a decade of
+                experience specializing in heavy steel structure manufacturing and contracting. Our
+                organization is comprised of a highly professional team, driven by a strong commitment
+                to delivering exceptional quality and superior service in all our operations.
               </p>
               <p className="text-gray leading-relaxed mb-6">
-                Our employee-ownership model means every team member has a direct stake in the
-                quality and success of your project. This ownership mentality drives us to go above
-                and beyond on every build.
+                From fabrication to final erection, we partner with industrial, commercial, and
+                infrastructure clients who demand precision, reliability, and on-time delivery. Our
+                deep industry knowledge and hands-on approach ensure that every structure we build
+                meets the highest engineering standards.
               </p>
               <p className="text-gray leading-relaxed mb-8">
-                Today, we operate across commercial, civil infrastructure, industrial energy, and
-                residential sectors, delivering projects that define skylines and strengthen
-                communities.
+                As a family-owned business, we take pride in long-term relationships built on
+                transparency, craftsmanship, and a shared commitment to the success of every
+                project we undertake.
               </p>
               <Link
                 to="/services"
@@ -110,8 +112,32 @@ export default function About() {
         </div>
       </section>
 
-      {/* Values */}
+      {/* Company Goal */}
       <section className="section-padding bg-dark-2">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div className="glass-card rounded-3xl p-8 md:p-12 text-center border border-brand/20">
+              <div className="w-16 h-16 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mx-auto mb-6">
+                <Target size={32} />
+              </div>
+              <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
+                Company Goal
+              </span>
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
+                Engineering Excellence That Creates Impact
+              </h2>
+              <p className="text-gray text-lg md:text-xl leading-relaxed max-w-3xl mx-auto">
+                To provide services driven by professional engineering excellence, and to remain
+                dedicated to making a positive and impactful change for our clients and
+                stakeholders.
+              </p>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="section-padding bg-dark">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Our Culture"

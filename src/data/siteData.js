@@ -5,10 +5,11 @@ export const siteInfo = {
   name: "BBC Construction",
   tagline: "Building the Future, Engraving Trust",
   description:
-    "BBC Construction is a premium employee-owned general contractor delivering world-class commercial, civil infrastructure, industrial energy, and residential projects.",
-  email: "info@bbcconstruction.com",
-  phone: "+1 (312) 555-0190",
-  address: "100 Construction Plaza, Suite 400, Chicago, IL 60601",
+    "BBC Construction is a Saudi commercial family business with over a decade of experience specializing in heavy steel structure manufacturing and contracting. Our organization is comprised of a highly professional team, driven by a strong commitment to delivering exceptional quality and superior service in all our operations.",
+  email: "info@drcjeddah.com",
+  phone: "012 2855811",
+  mobile: "+966 548717002",
+  address: "Al Mahjar Street, P.O. Box: 7700, Jeddah, Saudi Arabia",
   year: 2026,
 };
 
@@ -66,6 +67,28 @@ export const images = {
     "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80",
   blog3:
     "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+  serviceProcessEquipment:
+    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+  serviceSteelFabrication:
+    "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+  servicePipingFabrication:
+    "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=800&q=80",
+  servicePipeErection:
+    "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80",
+  serviceCivilConstruction:
+    "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80",
+  serviceGrpPiping:
+    "https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=800&q=80",
+  servicePrefabricatedBuildings:
+    "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=800&q=80",
+  serviceFactories:
+    "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=80",
+  serviceWarehouses:
+    "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+  serviceHeavyEquipmentRental:
+    "https://images.unsplash.com/photo-1587582423116-ec07293f0395?auto=format&fit=crop&w=800&q=80",
+  serviceExcavator:
+    "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=800&q=80",
 };
 
 export const sectors = [
@@ -108,18 +131,105 @@ export const sectors = [
 ];
 
 export const services = [
-  "Process plant installation and maintenance",
-  "Steel structure fabrication",
-  "Steel structure erection",
-  "Pipe fabrication",
-  "Pipe erection, testing and commissioning",
-  "Civil construction and concreting",
-  "Construction of GRP GDP pipelines",
-  "Pre-fabricated buildings",
-  "Factories & Warehouses",
-  "Heavy equipment rental",
-  "Excavator installation and maintenance",
-  "BIM & Virtual Construction",
+  {
+    id: "process-equipment",
+    title: "Process Equipment Installation & Maintenance",
+    description:
+      "Installation, alignment, and ongoing maintenance of process equipment for industrial plants, ensuring reliable performance and minimal downtime.",
+    image: images.serviceProcessEquipment,
+    icon: "Settings",
+    features: ["Precision alignment", "Mechanical assembly", "Preventive maintenance", "Troubleshooting & repair"],
+  },
+  {
+    id: "steel-fabrication",
+    title: "Steel Structure Fabrication",
+    description:
+      "Custom steel fabrication for columns, beams, trusses, and platforms, manufactured to exacting standards for durability and safety.",
+    image: images.serviceSteelFabrication,
+    icon: "Layers",
+    features: ["Cutting & welding", "Surface treatment", "Quality inspection", "Shop drawings"],
+  },
+  {
+    id: "piping-fabrication",
+    title: "Piping Fabrication",
+    description:
+      "Off-site fabrication of carbon steel, stainless steel, and alloy piping systems ready for efficient site installation.",
+    image: images.servicePipingFabrication,
+    icon: "Wrench",
+    features: ["Spool fabrication", "Welding & NDT", "Material traceability", "Code compliance"],
+  },
+  {
+    id: "pipe-erection",
+    title: "Pipe Erection, Testing & Commissioning",
+    description:
+      "End-to-end installation, hydrostatic testing, flushing, and commissioning of piping networks for process and utility systems.",
+    image: images.servicePipeErection,
+    icon: "Activity",
+    features: ["Site installation", "Pressure testing", "Leak detection", "System commissioning"],
+  },
+  {
+    id: "civil-construction",
+    title: "Civil Construction",
+    description:
+      "Foundations, concrete works, structural civil works, and site preparation supporting industrial and commercial developments.",
+    image: images.serviceCivilConstruction,
+    icon: "Hammer",
+    features: ["Foundations", "Concrete works", "Site grading", "Structural civil support"],
+  },
+  {
+    id: "grp-piping",
+    title: "GRP / GDP Piping Construction",
+    description:
+      "Supply and installation of Glass Reinforced Plastic and Glass Reinforced Polyester piping for corrosive and marine environments.",
+    image: images.serviceGrpPiping,
+    icon: "Droplets",
+    features: ["Corrosion-resistant piping", "Marine applications", "Jointing & fitting", "Leak testing"],
+  },
+  {
+    id: "prefabricated-buildings",
+    title: "Prefabricated Buildings",
+    description:
+      "Design, fabrication, and assembly of modular and prefabricated structures for fast, cost-effective building delivery.",
+    image: images.servicePrefabricatedBuildings,
+    icon: "Building2",
+    features: ["Modular design", "Factory build", "Rapid assembly", "Custom layouts"],
+  },
+  {
+    id: "factories",
+    title: "Factories / Industrial Facilities",
+    description:
+      "Construction of manufacturing plants, process facilities, and industrial complexes from groundwork to final handover.",
+    image: images.serviceFactories,
+    icon: "Factory",
+    features: ["Turnkey delivery", "Process integration", "Heavy foundations", "Utility systems"],
+  },
+  {
+    id: "warehouses",
+    title: "Warehouses",
+    description:
+      "Design and build of high-bay warehouses, distribution centers, and storage facilities optimized for operations and expansion.",
+    image: images.serviceWarehouses,
+    icon: "Warehouse",
+    features: ["Large-span structures", "Loading systems", "Storage optimization", "Fast-track delivery"],
+  },
+  {
+    id: "heavy-equipment-rental",
+    title: "Heavy Equipment Rental",
+    description:
+      "Reliable rental of cranes, excavators, loaders, and specialized construction machinery supported by trained operators.",
+    image: images.serviceHeavyEquipmentRental,
+    icon: "Truck",
+    features: ["Cranes & lifts", "Earthmoving equipment", "Certified operators", "Flexible terms"],
+  },
+  {
+    id: "excavator-maintenance",
+    title: "Excavator Installation & Maintenance",
+    description:
+      "Installation, preventive servicing, and repair of excavators and earthmoving equipment to keep projects moving safely.",
+    image: images.serviceExcavator,
+    icon: "Cog",
+    features: ["Equipment setup", "Scheduled servicing", "Hydraulic repairs", "Breakdown support"],
+  },
 ];
 
 export const stats = [
@@ -218,6 +328,8 @@ export const clients = [
   "Fluor",
   "AECOM",
   "Skanska",
+  "SAUDI ARCHEDON",
+  "DOOSAN",
 ];
 
 export const testimonials = [

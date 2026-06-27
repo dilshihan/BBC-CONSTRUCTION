@@ -8,8 +8,8 @@ export default function Contact() {
   const offices = [
     {
       name: "Headquarters Office",
-      address: "100 Construction Plaza, Suite 400, Chicago, IL 60601",
-      phone: "+1 (312) 555-0190",
+      address: "Al Mahjar Street, P.O. Box: 7700, Jeddah, Saudi Arabia",
+      phone: "012 2855811",
     },
     {
       name: "West Coast Regional Desk",
@@ -26,6 +26,7 @@ export default function Contact() {
   const contactInfo = [
     { icon: Mail, label: "Email", value: siteInfo.email },
     { icon: Phone, label: "Phone", value: siteInfo.phone },
+    { icon: Phone, label: "Mobile", value: siteInfo.mobile },
     { icon: Clock, label: "Business Hours", value: "Mon - Fri: 8:00 AM - 6:00 PM" },
   ];
 

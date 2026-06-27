@@ -1,50 +1,41 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Wrench, Building, Factory, HardHat, Ruler, Truck, PenTool } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Settings,
+  Layers,
+  Wrench,
+  Activity,
+  Hammer,
+  Droplets,
+  Building2,
+  Factory,
+  Warehouse,
+  Truck,
+  Cog,
+  PenTool,
+  HardHat,
+} from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
 import SectionHeader from "../components/SectionHeader";
 import CTASection from "../components/CTASection";
 import { services, images } from "../data/siteData";
 
-export default function Services() {
-  const serviceCards = [
-    {
-      icon: Building,
-      title: "General Contracting",
-      description: "End-to-end project delivery for commercial, industrial, and residential developments.",
-      features: ["Project management", "Schedule control", "Cost management", "Quality assurance"],
-    },
-    {
-      icon: Factory,
-      title: "Industrial Construction",
-      description: "Specialized construction for manufacturing plants, energy facilities, and process industries.",
-      features: ["Process plants", "Steel fabrication", "Pipe systems", "Commissioning"],
-    },
-    {
-      icon: Ruler,
-      title: "Design-Build",
-      description: "Integrated design and construction services that streamline delivery and reduce risk.",
-      features: ["Concept design", "Value engineering", "BIM integration", "Single-source accountability"],
-    },
-    {
-      icon: HardHat,
-      title: "Construction Management",
-      description: "Expert oversight to ensure your project is delivered safely, on time, and on budget.",
-      features: ["Contractor coordination", "Safety management", "Progress reporting", "Risk mitigation"],
-    },
-    {
-      icon: Truck,
-      title: "Equipment Rental",
-      description: "Reliable heavy equipment and excavator rentals with installation and maintenance support.",
-      features: ["Excavators", "Cranes", "Heavy machinery", "Maintenance crews"],
-    },
-    {
-      icon: PenTool,
-      title: "Engineering Services",
-      description: "From basic engineering to detailed shop drawings and field advisory services.",
-      features: ["Structural design", "MEP coordination", "Shop drawings", "Field advisory"],
-    },
-  ];
+const iconMap = {
+  Settings,
+  Layers,
+  Wrench,
+  Activity,
+  Hammer,
+  Droplets,
+  Building2,
+  Factory,
+  Warehouse,
+  Truck,
+  Cog,
+};
 
+export default function Services() {
   return (
     <>
       {/* Page Header */}
@@ -82,34 +73,49 @@ export default function Services() {
           <SectionHeader
             tag="Core Services"
             title="Built For Every Challenge"
-            description="From initial planning to final handover, our services cover the full construction lifecycle."
+            description="From process equipment and piping to steel, civil, and prefabricated structures, we deliver end-to-end construction solutions."
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {serviceCards.map((service, index) => (
-              <ScrollReveal key={service.title} delay={index * 0.1}>
-                <div className="glass-card rounded-3xl p-8 h-full hover:bg-white/[0.05] transition-colors group">
-                  <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mb-6 group-hover:bg-brand group-hover:text-dark transition-colors">
-                    <service.icon size={28} />
+            {services.map((service, index) => {
+              const ServiceIcon = iconMap[service.icon] || Wrench;
+              return (
+                <ScrollReveal key={service.id} delay={index * 0.05}>
+                  <div className="glass-card rounded-3xl overflow-hidden h-full hover:bg-white/[0.05] transition-colors group">
+                    <div className="relative h-52 overflow-hidden">
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent" />
+                      <div className="absolute top-4 left-4 w-12 h-12 rounded-xl bg-brand/10 backdrop-blur-sm flex items-center justify-center text-brand border border-white/10">
+                        <ServiceIcon size={24} />
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-xl font-bold text-white mb-3 group-hover:text-brand transition-colors">
+                        {service.title}
+                      </h3>
+                      <p className="text-gray mb-6 leading-relaxed text-sm">{service.description}</p>
+                      <ul className="space-y-2">
+                        {service.features.map((feature) => (
+                          <li key={feature} className="flex items-center gap-2 text-sm text-gray">
+                            <Check size={16} className="text-brand shrink-0" />
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3">{service.title}</h3>
-                  <p className="text-gray mb-6 leading-relaxed">{service.description}</p>
-                  <ul className="space-y-2">
-                    {service.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-2 text-sm text-gray">
-                        <Check size={16} className="text-brand shrink-0" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </ScrollReveal>
-            ))}
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Detailed Service List */}
+      {/* Capabilities Overview */}
       <section className="section-padding bg-dark-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -134,15 +140,18 @@ export default function Services() {
 
             <ScrollReveal direction="right">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {services.map((service, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-4 rounded-2xl bg-dark-3/50 border border-white/5"
-                  >
-                    <Wrench size={18} className="text-brand mt-1 shrink-0" />
-                    <span className="text-gray text-sm">{service}</span>
-                  </div>
-                ))}
+                {services.map((service) => {
+                  const ServiceIcon = iconMap[service.icon] || Wrench;
+                  return (
+                    <div
+                      key={service.id}
+                      className="flex items-start gap-3 p-4 rounded-2xl bg-dark-3/50 border border-white/5"
+                    >
+                      <ServiceIcon size={18} className="text-brand mt-1 shrink-0" />
+                      <span className="text-gray text-sm">{service.title}</span>
+                    </div>
+                  );
+                })}
               </div>
             </ScrollReveal>
           </div>
@@ -160,9 +169,9 @@ export default function Services() {
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-4">Engineering</h3>
                 <p className="text-gray leading-relaxed">
-                  BBC Construction engineers and architects assist customers from basic engineering
-                  through detailed shop drawings, ensuring proper coordination between all work
-                  activities through field advisory services.
+                  BBC Construction engineers and architects assist clients from basic engineering
+                  to detailed workshop drawings, and coordinate the work through on-site
+                  consulting services.
                 </p>
               </div>
             </ScrollReveal>
@@ -173,9 +182,8 @@ export default function Services() {
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-4">Manpower</h3>
                 <p className="text-gray leading-relaxed">
-                  Workers across different categories and skill levels are ready to integrate into
-                  running projects or start new ones. Our effective and efficient manpower supply
-                  has supported major projects nationwide.
+                  We provide workers of various categories and levels who can be deployed to ongoing
+                  or new projects, supported by a proven track record of efficient manpower supply.
                 </p>
               </div>
             </ScrollReveal>

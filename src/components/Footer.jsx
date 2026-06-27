@@ -86,6 +86,10 @@ export default function Footer() {
                 <span>{siteInfo.phone}</span>
               </li>
               <li className="flex items-center gap-3 text-gray text-sm">
+                <Phone size={18} className="text-brand shrink-0" />
+                <span>{siteInfo.mobile}</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray text-sm">
                 <Mail size={18} className="text-brand shrink-0" />
                 <span>{siteInfo.email}</span>
               </li>
