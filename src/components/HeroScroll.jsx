@@ -1,9 +1,10 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
   useScroll,
   useTransform,
+  useSpring,
   useMotionValueEvent,
 } from "framer-motion";
 import { ArrowRight, Play, Shield, Building2, Clock, Award } from "lucide-react";
@@ -26,7 +27,8 @@ const frameUrls = Object.entries(frameModules)
 export default function HeroScroll() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const [frameIndex, setFrameIndex] = useState(0);
+  const frameIndexRef = useRef(0);
+  const rafRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [imagesCache, setImagesCache] = useState([]);
 
@@ -35,6 +37,14 @@ export default function HeroScroll() {
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
+  });
+
+  // Apple-like inertial smoothing for scroll-driven values
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 80,
+    damping: 25,
+    mass: 0.5,
+    restDelta: 0.001,
   });
 
   // Preload all sequence frames so the scroll-linked animation is smooth.
@@ -71,78 +81,89 @@ export default function HeroScroll() {
     };
   }, [totalFrames]);
 
-  // Drive the image sequence directly from scroll progress.
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (totalFrames === 0) return;
-    const idx = Math.min(Math.floor(latest * totalFrames), totalFrames - 1);
-    setFrameIndex((prev) => (prev === idx ? prev : idx));
-  });
-
   // Draw frame on Canvas with object-fit: cover logic and crisp scaling
-  const drawFrame = () => {
+  // Only resizes canvas when dimensions actually change (avoids re-paint thrashing)
+  const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas || !loaded || imagesCache.length === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const img = imagesCache[frameIndex] || imagesCache[0];
+    const img = imagesCache[frameIndexRef.current] || imagesCache[0];
     if (!img) return;
 
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
+    const targetW = rect.width * dpr;
+    const targetH = rect.height * dpr;
 
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-
-    const canvasWidth = canvas.width;
-    const canvasHeight = canvas.height;
-    const imgWidth = img.naturalWidth || img.width;
-    const imgHeight = img.naturalHeight || img.height;
-
-    const imgRatio = imgWidth / imgHeight;
-    const canvasRatio = canvasWidth / canvasHeight;
-
-    let drawWidth = canvasWidth;
-    let drawHeight = canvasHeight;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (imgRatio > canvasRatio) {
-      drawWidth = canvasHeight * imgRatio;
-      offsetX = (canvasWidth - drawWidth) / 2;
-    } else {
-      drawHeight = canvasWidth / imgRatio;
-      offsetY = (canvasHeight - drawHeight) / 2;
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
 
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-  };
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const canvasRatio = targetW / targetH;
 
+    let drawW = targetW, drawH = targetH;
+    let offX = 0, offY = 0;
+
+    if (imgRatio > canvasRatio) {
+      drawW = targetH * imgRatio;
+      offX = (targetW - drawW) / 2;
+    } else {
+      drawH = targetW / imgRatio;
+      offY = (targetH - drawH) / 2;
+    }
+
+    ctx.clearRect(0, 0, targetW, targetH);
+    ctx.drawImage(img, offX, offY, drawW, drawH);
+  }, [loaded, imagesCache]);
+
+  // Drive the image sequence from smoothed scroll progress.
+  // Uses a ref + rAF to avoid React re-renders on every scroll event.
+  useMotionValueEvent(smoothProgress, "change", (latest) => {
+    if (totalFrames === 0) return;
+    const idx = Math.min(Math.floor(latest * totalFrames), totalFrames - 1);
+    if (idx === frameIndexRef.current) return;
+    frameIndexRef.current = idx;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(drawFrame);
+  });
+
+  // ResizeObserver for canvas — much more efficient than window resize listener
   useEffect(() => {
-    drawFrame();
-  }, [frameIndex, loaded, imagesCache]);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new ResizeObserver(() => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(drawFrame);
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [drawFrame]);
 
+  // Mount — initial draw
   useEffect(() => {
-    window.addEventListener("resize", drawFrame);
-    return () => window.removeEventListener("resize", drawFrame);
-  }, [frameIndex, loaded, imagesCache]);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(drawFrame);
+  }, [drawFrame]);
 
-  // Image parallax / zoom dynamics.
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
-  const imageY = useTransform(scrollYProgress, [0, 1], [0, 20]);
+  // Image parallax / zoom dynamics (driven by smoothed progress)
+  const imageScale = useTransform(smoothProgress, [0, 1], [1, 1.05]);
+  const imageY = useTransform(smoothProgress, [0, 1], [0, 20]);
 
-  // Text entrance / parallax / exit animations.
-  const tagX = useTransform(scrollYProgress, [0.75, 0.95], [-20, 0]);
-  const tagOpacity = useTransform(scrollYProgress, [0, 0.8, 0.95], [0, 0, 1]);
+  // Text entrance / parallax / exit animations (driven by smoothed progress)
+  const tagX = useTransform(smoothProgress, [0.75, 0.95], [-20, 0]);
+  const tagOpacity = useTransform(smoothProgress, [0, 0.8, 0.95], [0, 0, 1]);
 
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -10]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.25, 0.75, 0.95], [1, 0.35, 0.35, 1]);
+  const titleY = useTransform(smoothProgress, [0, 1], [0, -10]);
+  const titleOpacity = useTransform(smoothProgress, [0, 0.25, 0.75, 0.95], [1, 0.35, 0.35, 1]);
 
-  const buttonsY = useTransform(scrollYProgress, [0.78, 0.98], [20, 0]);
-  const buttonsOpacity = useTransform(scrollYProgress, [0, 0.82, 0.98], [0, 0, 1]);
+  const buttonsY = useTransform(smoothProgress, [0.78, 0.98], [20, 0]);
+  const buttonsOpacity = useTransform(smoothProgress, [0, 0.82, 0.98], [0, 0, 1]);
 
-  const scrollCueOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
+  const scrollCueOpacity = useTransform(smoothProgress, [0, 0.18], [1, 0]);
 
   return (
     <section ref={containerRef} className="relative h-[300svh]">
@@ -164,8 +185,8 @@ export default function HeroScroll() {
 
         {/* Animated ambient orbs */}
         <div className="absolute inset-0 z-[2] overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -left-20 w-[40rem] h-[40rem] rounded-full bg-brand/10 blur-[120px] animate-pulse-glow" />
-          <div className="absolute top-1/2 -right-32 w-[32rem] h-[32rem] rounded-full bg-secondary/10 blur-[100px] animate-pulse-glow" style={{ animationDelay: "2s" }} />
+          <div className="absolute -top-20 -left-20 w-[40rem] h-[40rem] rounded-full bg-brand/10 blur-[80px] animate-pulse-glow" />
+          <div className="absolute top-1/2 -right-32 w-[32rem] h-[32rem] rounded-full bg-secondary/10 blur-[60px] animate-pulse-glow" style={{ animationDelay: "2s" }} />
         </div>
 
         {/* Loading state */}
