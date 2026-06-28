@@ -56,7 +56,7 @@ export default function ContactForm() {
     }`;
 
   return (
-    <div className="glass-card rounded-3xl p-6 md:p-8 relative overflow-hidden">
+    <div className="accent-card rounded-3xl p-6 md:p-8 relative overflow-hidden">
       <AnimatePresence mode="wait">
         {!submitted ? (
           <motion.form
@@ -166,7 +166,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-4 bg-brand hover:bg-brand-dark text-dark font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-70"
+              className="w-full py-4 bg-gradient-to-r from-brand to-brand-dark hover:from-brand-light hover:to-brand text-dark font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg shadow-brand/15 hover:shadow-brand/25"
             >
               {submitting ? (
                 <>
@@ -185,7 +185,7 @@ export default function ContactForm() {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center py-8"
           >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-brand/10 flex items-center justify-center">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-brand/20 to-secondary/10 flex items-center justify-center border border-brand/20 shadow-lg shadow-brand/10">
               <Check className="w-10 h-10 text-brand" />
             </div>
             <h3 className="text-2xl font-bold text-white mb-3">Inquiry Received!</h3>

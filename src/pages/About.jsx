@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Target, Eye, Heart, Lightbulb } from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
 import SectionHeader from "../components/SectionHeader";
+import PageHeader from "../components/PageHeader";
 import Stats from "../components/Stats";
 import CTASection from "../components/CTASection";
 import { images, siteInfo } from "../data/siteData";
@@ -21,7 +22,7 @@ export default function About() {
     {
       icon: Heart,
       title: "People First",
-      description: "As an employee-owned firm, our people are invested in the success of every project.",
+      description: "As a family-owned firm, our people are invested in the success of every project.",
     },
     {
       icon: Lightbulb,
@@ -39,49 +40,34 @@ export default function About() {
 
   return (
     <>
-      {/* Page Header */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(11, 15, 20, 0.8), rgba(11, 15, 20, 0.95)), url('${images.about}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal>
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
-              About Us
-            </span>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Building Trust Since Day One
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-gray text-lg max-w-2xl mx-auto">{siteInfo.description}</p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHeader
+        tag="About Us"
+        title="Building Trust Since Day One"
+        description={siteInfo.description}
+        image={images.about}
+      />
 
       {/* Story Section */}
-      <section className="section-padding bg-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-padding bg-dark relative overflow-hidden bg-gradient-mesh">
+        <div className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-brand/10 to-transparent pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <ScrollReveal direction="left">
-              <div className="rounded-3xl overflow-hidden aspect-[4/3]">
+              <div className="relative rounded-3xl overflow-hidden aspect-[4/3]">
                 <img
                   src={images.team}
                   alt="BBC Construction leadership team"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent" />
               </div>
             </ScrollReveal>
 
             <ScrollReveal direction="right">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+              <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
+                Our Story
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
                 Saudi Heritage. Engineering Excellence. Trusted Partnerships.
               </h2>
               <p className="text-gray text-lg leading-relaxed mb-6">
@@ -113,17 +99,17 @@ export default function About() {
       </section>
 
       {/* Company Goal */}
-      <section className="section-padding bg-dark-2">
+      <section className="section-padding bg-dark-2 bg-glow-cyan">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <div className="glass-card rounded-3xl p-8 md:p-12 text-center border border-brand/20">
+            <div className="gradient-border rounded-3xl p-8 md:p-12 text-center">
               <div className="w-16 h-16 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mx-auto mb-6">
                 <Target size={32} />
               </div>
               <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
                 Company Goal
               </span>
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
+              <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
                 Engineering Excellence That Creates Impact
               </h2>
               <p className="text-gray text-lg md:text-xl leading-relaxed max-w-3xl mx-auto">
@@ -137,7 +123,7 @@ export default function About() {
       </section>
 
       {/* Values */}
-      <section className="section-padding bg-dark">
+      <section className="section-padding bg-dark bg-gradient-radial">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Our Culture"
@@ -148,12 +134,14 @@ export default function About() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {values.map((value, index) => (
               <ScrollReveal key={value.title} delay={index * 0.1}>
-                <div className="glass-card rounded-3xl p-8 h-full hover:bg-white/[0.05] transition-colors">
-                  <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mb-6">
+                <div className="accent-card rounded-3xl p-8 h-full flex items-start gap-5">
+                  <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand shrink-0">
                     <value.icon size={28} />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3">{value.title}</h3>
-                  <p className="text-gray leading-relaxed">{value.description}</p>
+                  <div>
+                    <h3 className="text-xl font-bold text-white mb-3">{value.title}</h3>
+                    <p className="text-gray leading-relaxed">{value.description}</p>
+                  </div>
                 </div>
               </ScrollReveal>
             ))}
@@ -162,18 +150,18 @@ export default function About() {
       </section>
 
       {/* Leadership */}
-      <section className="section-padding bg-dark">
+      <section className="section-padding bg-dark-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Leadership"
             title="Meet The Team"
-            description="Experienced industry leaders guiding our employee-owned company toward continued excellence."
+            description="Experienced industry leaders guiding our company toward continued excellence."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {team.map((member, index) => (
               <ScrollReveal key={member.name} delay={index * 0.1}>
-                <div className="group glass-card rounded-3xl overflow-hidden">
+                <div className="group accent-card rounded-3xl overflow-hidden">
                   <div className="aspect-[3/4] overflow-hidden">
                     <img
                       src={member.image}

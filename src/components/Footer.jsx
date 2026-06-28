@@ -1,23 +1,24 @@
 import { Link } from "react-router-dom";
 import { Globe, Send, Camera, Mail, Phone, MapPin, ArrowUp } from "lucide-react";
-import { siteInfo, navLinks } from "../data/siteData";
+import { siteInfo, primaryNav, moreNav } from "../data/siteData";
 
 export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="bg-dark-2 border-t border-white/10">
+    <footer className="bg-dark-2 border-t border-white/10 relative overflow-hidden bg-glow-gold">
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent opacity-70" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-lg bg-brand/10 border border-brand/30 flex items-center justify-center">
+            <Link to="/" className="flex items-center gap-3 mb-6 group">
+              <div className="w-10 h-10 rounded-lg bg-brand/10 border border-brand/30 group-hover:border-brand/60 flex items-center justify-center transition-colors">
                 <svg viewBox="0 0 100 100" className="w-6 h-6">
                   <path
                     d="M20,80 L20,20 L50,20 C65,20 65,35 50,35 C65,35 65,50 50,50 L20,50 M50,50 L80,50 L80,80 L20,80"
                     fill="none"
-                    stroke="#FF9F1C"
+                    stroke="#D4AF37"
                     strokeWidth="8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -30,7 +31,7 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-gray text-sm leading-relaxed mb-6">
-              A 100% employee-owned builder dedicated to world-class infrastructure and building spaces.
+              A Saudi family-owned builder dedicated to world-class heavy steel structures, industrial facilities, and infrastructure.
             </p>
             <div className="flex gap-3">
               {[Globe, Send, Camera].map((Icon, i) => (
@@ -49,7 +50,7 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-6">Quick Navigation</h3>
             <ul className="space-y-3">
-              {navLinks.slice(0, 6).map((link) => (
+              {primaryNav.map((link) => (
                 <li key={link.path}>
                   <Link to={link.path} className="text-gray hover:text-brand text-sm transition-colors">
                     {link.label}
@@ -63,7 +64,7 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-6">Company</h3>
             <ul className="space-y-3">
-              {navLinks.slice(6).map((link) => (
+              {moreNav.map((link) => (
                 <li key={link.path}>
                   <Link to={link.path} className="text-gray hover:text-brand text-sm transition-colors">
                     {link.label}

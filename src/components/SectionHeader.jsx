@@ -5,10 +5,13 @@ export default function SectionHeader({ tag, title, description, light = false, 
     <div className={`max-w-3xl ${centered ? "mx-auto text-center" : ""} mb-12 lg:mb-16`}>
       <ScrollReveal>
         <span
-          className={`inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase mb-4 ${
-            light ? "bg-brand/20 text-brand" : "bg-brand/10 text-brand"
+          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase mb-4 border ${
+            light
+              ? "bg-brand/15 text-brand border-brand/25"
+              : "bg-brand/10 text-brand border-brand/20"
           }`}
         >
+          <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
           {tag}
         </span>
       </ScrollReveal>

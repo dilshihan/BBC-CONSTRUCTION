@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
 import SectionHeader from "../components/SectionHeader";
+import PageHeader from "../components/PageHeader";
 import CTASection from "../components/CTASection";
 import { services, images } from "../data/siteData";
 
@@ -38,37 +39,15 @@ const iconMap = {
 export default function Services() {
   return (
     <>
-      {/* Page Header */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(11, 15, 20, 0.8), rgba(11, 15, 20, 0.95)), url('${images.project1}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal>
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
-              What We Do
-            </span>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Products & Services
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-gray text-lg max-w-2xl mx-auto">
-              Comprehensive engineering and construction solutions tailored to your project's unique demands.
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHeader
+        tag="What We Do"
+        title="Products & Services"
+        description="Comprehensive engineering and construction solutions tailored to your project's unique demands."
+        image={images.project1}
+      />
 
       {/* Service Cards */}
-      <section className="section-padding bg-dark">
+      <section className="section-padding bg-dark bg-gradient-mesh">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Core Services"
@@ -81,7 +60,7 @@ export default function Services() {
               const ServiceIcon = iconMap[service.icon] || Wrench;
               return (
                 <ScrollReveal key={service.id} delay={index * 0.05}>
-                  <div className="glass-card rounded-3xl overflow-hidden h-full hover:bg-white/[0.05] transition-colors group">
+                  <div className="accent-card rounded-3xl overflow-hidden h-full group">
                     <div className="relative h-52 overflow-hidden">
                       <img
                         src={service.image}
@@ -116,14 +95,15 @@ export default function Services() {
       </section>
 
       {/* Capabilities Overview */}
-      <section className="section-padding bg-dark-2">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-padding bg-dark-2 relative overflow-hidden bg-glow-gold">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand/10 to-transparent pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <ScrollReveal direction="left">
               <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
                 Capabilities
               </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
                 Everything Under One Roof
               </h2>
               <p className="text-gray text-lg leading-relaxed mb-8">
@@ -140,13 +120,14 @@ export default function Services() {
 
             <ScrollReveal direction="right">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {services.map((service) => {
+                {services.map((service, index) => {
                   const ServiceIcon = iconMap[service.icon] || Wrench;
                   return (
                     <div
                       key={service.id}
-                      className="flex items-start gap-3 p-4 rounded-2xl bg-dark-3/50 border border-white/5"
+                      className="flex items-start gap-3 p-4 rounded-2xl bg-dark-3/50 border border-white/5 hover:border-brand/30 transition-colors"
                     >
+                      <span className="text-brand text-xs font-bold mt-1 shrink-0">{String(index + 1).padStart(2, "0")}</span>
                       <ServiceIcon size={18} className="text-brand mt-1 shrink-0" />
                       <span className="text-gray text-sm">{service.title}</span>
                     </div>
@@ -159,11 +140,11 @@ export default function Services() {
       </section>
 
       {/* Engineering & Manpower */}
-      <section className="section-padding bg-dark">
+      <section className="section-padding bg-dark bg-glow-cyan">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <ScrollReveal>
-              <div className="glass-card rounded-3xl p-8 h-full">
+              <div className="accent-card rounded-3xl p-8 h-full">
                 <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mb-6">
                   <PenTool size={28} />
                 </div>
@@ -176,7 +157,7 @@ export default function Services() {
               </div>
             </ScrollReveal>
             <ScrollReveal delay={0.1}>
-              <div className="glass-card rounded-3xl p-8 h-full">
+              <div className="accent-card rounded-3xl p-8 h-full">
                 <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mb-6">
                   <HardHat size={28} />
                 </div>

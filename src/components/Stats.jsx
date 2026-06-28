@@ -39,9 +39,9 @@ function AnimatedNumber({ value, suffix }) {
 
 export default function Stats({ className = "" }) {
   return (
-    <section className={`section-padding bg-dark relative overflow-hidden ${className}`}>
+    <section className={`section-padding bg-dark relative overflow-hidden bg-glow-gold ${className}`}>
       <div
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-25"
         style={{
           backgroundImage:
             "url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80')",
@@ -60,7 +60,7 @@ export default function Stats({ className = "" }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.6 }}
-              className="text-center p-6 rounded-2xl glass-card"
+              className="text-center p-6 rounded-2xl accent-card"
             >
               <AnimatedNumber value={stat.value} suffix={stat.suffix} />
               <p className="text-gray mt-2 text-sm font-medium uppercase tracking-wider">

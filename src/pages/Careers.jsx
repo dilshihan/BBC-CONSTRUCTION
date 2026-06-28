@@ -1,6 +1,7 @@
 import { ArrowRight, MapPin, Clock, Briefcase, Users, Heart, TrendingUp } from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
 import SectionHeader from "../components/SectionHeader";
+import PageHeader from "../components/PageHeader";
 import CTASection from "../components/CTASection";
 import { jobs, images } from "../data/siteData";
 
@@ -14,37 +15,15 @@ export default function Careers() {
 
   return (
     <>
-      {/* Page Header */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(11, 15, 20, 0.8), rgba(11, 15, 20, 0.95)), url('${images.careers}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal>
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
-              Careers
-            </span>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Build Your Future With Us
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-gray text-lg max-w-2xl mx-auto">
-              Join an employee-owned team where your work shapes skylines, communities, and careers.
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHeader
+        tag="Careers"
+        title="Build Your Future With Us"
+        description="Join a family-owned team where your work shapes skylines, communities, and careers."
+        image={images.careers}
+      />
 
       {/* Benefits */}
-      <section className="section-padding bg-dark">
+      <section className="section-padding bg-dark bg-gradient-mesh">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Why Join Us"
@@ -55,7 +34,7 @@ export default function Careers() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {benefits.map((benefit, index) => (
               <ScrollReveal key={benefit.title} delay={index * 0.1}>
-                <div className="glass-card rounded-3xl p-8 text-center h-full hover:bg-white/[0.05] transition-colors">
+                <div className="accent-card rounded-3xl p-8 text-center h-full">
                   <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center text-brand mx-auto mb-5">
                     <benefit.icon size={28} />
                   </div>
@@ -69,7 +48,7 @@ export default function Careers() {
       </section>
 
       {/* Job Listings */}
-      <section className="section-padding bg-dark-2">
+      <section className="section-padding bg-dark-2 bg-glow-cyan">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             tag="Open Positions"
@@ -80,7 +59,7 @@ export default function Careers() {
           <div className="space-y-4">
             {jobs.map((job, index) => (
               <ScrollReveal key={job.title} delay={index * 0.1}>
-                <div className="glass-card rounded-2xl p-6 md:p-8 hover:bg-white/[0.05] transition-colors group">
+                <div className="accent-card rounded-2xl p-6 md:p-8 group">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-bold text-white mb-2 group-hover:text-brand transition-colors">
@@ -108,7 +87,7 @@ export default function Careers() {
           </div>
 
           <ScrollReveal>
-            <div className="mt-12 text-center p-8 glass-card rounded-3xl">
+            <div className="mt-12 text-center p-8 accent-card rounded-3xl">
               <Briefcase className="w-12 h-12 text-brand mx-auto mb-4" />
               <h3 className="text-xl font-bold text-white mb-2">Don't see the right role?</h3>
               <p className="text-gray mb-6">

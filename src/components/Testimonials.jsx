@@ -24,7 +24,7 @@ export default function Testimonials() {
           </div>
         </ScrollReveal>
 
-        <div className="relative glass-card rounded-3xl p-8 md:p-12">
+        <div className="relative accent-card rounded-3xl p-8 md:p-12">
           <Quote className="absolute top-8 left-8 w-12 h-12 text-brand/20" />
 
           <AnimatePresence mode="wait">

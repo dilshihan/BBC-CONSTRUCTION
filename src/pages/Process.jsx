@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Search, Box, HardHat, ClipboardCheck } from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
 import SectionHeader from "../components/SectionHeader";
+import PageHeader from "../components/PageHeader";
 import CTASection from "../components/CTASection";
 import { processSteps, images } from "../data/siteData";
 
@@ -24,38 +25,17 @@ export default function Process() {
 
   return (
     <>
-      {/* Page Header */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(11, 15, 20, 0.8), rgba(11, 15, 20, 0.95)), url('${images.process}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal>
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
-              How We Execute
-            </span>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Our Building Lifecycle
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-gray text-lg max-w-2xl mx-auto">
-              We combine virtual construction technology with hard hat field excellence through four distinct phases.
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHeader
+        tag="How We Execute"
+        title="Our Building Lifecycle"
+        description="We combine virtual construction technology with hard hat field excellence through four distinct phases."
+        image={images.process}
+      />
 
       {/* Timeline */}
-      <section ref={containerRef} className="section-padding bg-dark relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section ref={containerRef} className="section-padding bg-dark relative overflow-hidden bg-gradient-mesh">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand/10 to-transparent pointer-events-none" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <SectionHeader
             tag="Our Process"
             title="From Concept to Completion"
@@ -67,7 +47,7 @@ export default function Process() {
             <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 bg-white/10 md:-translate-x-1/2">
               <motion.div
                 style={{ height: lineHeight }}
-                className="w-full bg-brand"
+                className="w-full bg-gradient-to-b from-brand to-brand-dark"
               />
             </div>
 
@@ -88,7 +68,7 @@ export default function Process() {
                       }`}
                     >
                       {/* Center Dot */}
-                      <div className="absolute left-6 md:left-1/2 w-12 h-12 rounded-full bg-brand text-dark font-bold flex items-center justify-center md:-translate-x-1/2 z-10 border-4 border-dark shadow-lg shadow-brand/20">
+                      <div className="absolute left-6 md:left-1/2 w-12 h-12 rounded-full bg-brand text-dark font-bold flex items-center justify-center md:-translate-x-1/2 z-10 border-4 border-dark shadow-lg shadow-brand/30">
                         {String(index + 1).padStart(2, "0")}
                       </div>
 
@@ -98,7 +78,7 @@ export default function Process() {
                       {/* Content Card */}
                       <div className="pl-20 md:pl-0 md:w-1/2">
                         <div
-                          className={`glass-card rounded-3xl p-8 ${
+                          className={`accent-card rounded-3xl p-8 ${
                             isLeft ? "md:mr-12" : "md:ml-12"
                           }`}
                         >
@@ -122,7 +102,7 @@ export default function Process() {
       </section>
 
       {/* Approach Cards */}
-      <section className="section-padding bg-dark-2">
+      <section className="section-padding bg-dark-2 bg-glow-cyan">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -131,7 +111,7 @@ export default function Process() {
               { title: "Transparent Communication", desc: "Regular reporting keeps stakeholders informed at every step." },
             ].map((item, index) => (
               <ScrollReveal key={item.title} delay={index * 0.1}>
-                <div className="glass-card rounded-3xl p-8 text-center h-full">
+                <div className="accent-card rounded-3xl p-8 text-center h-full">
                   <h3 className="text-xl font-bold text-white mb-3">{item.title}</h3>
                   <p className="text-gray leading-relaxed">{item.desc}</p>
                 </div>

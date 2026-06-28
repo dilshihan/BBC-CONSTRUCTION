@@ -1,6 +1,6 @@
 import { Mail, Phone, MapPin, Clock, Globe, Send, Camera } from "lucide-react";
 import ScrollReveal from "../components/ScrollReveal";
-import SectionHeader from "../components/SectionHeader";
+import PageHeader from "../components/PageHeader";
 import ContactForm from "../components/ContactForm";
 import { siteInfo, images } from "../data/siteData";
 
@@ -32,43 +32,25 @@ export default function Contact() {
 
   return (
     <>
-      {/* Page Header */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(rgba(11, 15, 20, 0.8), rgba(11, 15, 20, 0.95)), url('${images.hero1}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal>
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
-              Partner With Us
-            </span>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Let's Build Together
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-gray text-lg max-w-2xl mx-auto">
-              Ready to discuss your project? Our team provides complimentary estimates and feasibility consulting.
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHeader
+        tag="Partner With Us"
+        title="Let's Build Together"
+        description="Ready to discuss your project? Our team provides complimentary estimates and feasibility consulting."
+        image={images.hero1}
+      />
 
       {/* Contact Section */}
-      <section className="section-padding bg-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-padding bg-dark relative overflow-hidden bg-gradient-mesh">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand/10 to-transparent pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
             {/* Contact Info */}
             <ScrollReveal direction="left" className="lg:col-span-2">
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
+                  Contact Information
+                </span>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
                   Get In Touch
                 </h2>
                 <p className="text-gray text-lg leading-relaxed mb-8">
@@ -116,18 +98,24 @@ export default function Contact() {
       </section>
 
       {/* Offices */}
-      <section className="section-padding bg-dark-2">
+      <section className="section-padding bg-dark-2 bg-glow-cyan">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            tag="Our Offices"
-            title="Wherever You Build, We Are There"
-            description="Regional offices positioned to support projects across North America and the Middle East."
-          />
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-brand/10 text-brand mb-4">
+              Our Offices
+            </span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-5 leading-tight">
+              Wherever You Build, We Are There
+            </h2>
+            <p className="text-gray text-lg">
+              Regional offices positioned to support projects across North America and the Middle East.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {offices.map((office, index) => (
               <ScrollReveal key={office.name} delay={index * 0.1}>
-                <div className="glass-card rounded-3xl p-8 h-full hover:bg-white/[0.05] transition-colors">
+                <div className="accent-card rounded-3xl p-8 h-full">
                   <div className="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center text-brand mb-5">
                     <MapPin size={24} />
                   </div>

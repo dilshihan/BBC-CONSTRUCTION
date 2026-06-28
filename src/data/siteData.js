@@ -1,5 +1,5 @@
 // BBC Construction - Site Data
-// Using Unsplash source URLs for realistic construction imagery
+// Images served locally from /public/images/
 
 export const siteInfo = {
   name: "BBC Construction",
@@ -26,69 +26,55 @@ export const navLinks = [
   { label: "Contact", path: "/contact" },
 ];
 
+// Visible in main navbar (desktop)
+export const primaryNav = [
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
+  { label: "Services", path: "/services" },
+  { label: "Sectors", path: "/sectors" },
+  { label: "Projects", path: "/projects" },
+];
+
+// Grouped under "More" dropdown and mobile menu
+export const moreNav = [
+  { label: "Process", path: "/process" },
+  { label: "Clients", path: "/clients" },
+  { label: "Careers", path: "/careers" },
+  { label: "Blog", path: "/blog" },
+];
+
 export const images = {
-  hero1:
-    "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80",
-  hero2:
-    "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1920&q=80",
-  hero3:
-    "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
-  about:
-    "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
-  team:
-    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
-  commercial:
-    "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=800&q=80",
-  infrastructure:
-    "https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=800&q=80",
-  industrial:
-    "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=80",
-  residential:
-    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-  project1:
-    "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
-  project2:
-    "https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80",
-  project3:
-    "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=800&q=80",
-  project4:
-    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80",
-  project5:
-    "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=800&q=80",
-  project6:
-    "https://images.unsplash.com/photo-1590644365607-1c5a8e0b8b8a?auto=format&fit=crop&w=800&q=80",
-  process:
-    "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80",
-  careers:
-    "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80",
-  blog1:
-    "https://images.unsplash.com/photo-1518005068251-37900150dfca?auto=format&fit=crop&w=800&q=80",
-  blog2:
-    "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80",
-  blog3:
-    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-  serviceProcessEquipment:
-    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-  serviceSteelFabrication:
-    "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
-  servicePipingFabrication:
-    "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=800&q=80",
-  servicePipeErection:
-    "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80",
-  serviceCivilConstruction:
-    "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80",
-  serviceGrpPiping:
-    "https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=800&q=80",
-  servicePrefabricatedBuildings:
-    "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=800&q=80",
-  serviceFactories:
-    "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=80",
-  serviceWarehouses:
-    "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-  serviceHeavyEquipmentRental:
-    "https://images.unsplash.com/photo-1587582423116-ec07293f0395?auto=format&fit=crop&w=800&q=80",
-  serviceExcavator:
-    "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=800&q=80",
+  hero1: "/images/hero1.jpg",
+  hero2: "/images/hero2.jpg",
+  hero3: "/images/hero3.jpg",
+  about: "/images/about.jpg",
+  team: "/images/team.jpg",
+  commercial: "/images/commercial.jpg",
+  infrastructure: "/images/infrastructure.jpg",
+  industrial: "/images/industrial.jpg",
+  residential: "/images/residential.jpg",
+  project1: "/images/project1.jpg",
+  project2: "/images/project2.jpg",
+  project3: "/images/project3.jpg",
+  project4: "/images/project4.jpg",
+  project5: "/images/project5.jpg",
+  project6: "/images/project6.jpg",
+  process: "/images/process.jpg",
+  careers: "/images/careers.jpg",
+  blog1: "/images/blog1.jpg",
+  blog2: "/images/blog2.jpg",
+  blog3: "/images/blog3.jpg",
+  serviceProcessEquipment: "/images/serviceProcessEquipment.jpg",
+  serviceSteelFabrication: "/images/serviceSteelFabrication.jpg",
+  servicePipingFabrication: "/images/servicePipingFabrication.jpg",
+  servicePipeErection: "/images/servicePipeErection.jpg",
+  serviceCivilConstruction: "/images/serviceCivilConstruction.jpg",
+  serviceGrpPiping: "/images/serviceGrpPiping.jpg",
+  servicePrefabricatedBuildings: "/images/servicePrefabricatedBuildings.jpg",
+  serviceFactories: "/images/serviceFactories.jpg",
+  serviceWarehouses: "/images/serviceWarehouses.jpg",
+  serviceHeavyEquipmentRental: "/images/serviceHeavyEquipmentRental.jpg",
+  serviceExcavator: "/images/serviceExcavator.jpg",
 };
 
 export const sectors = [
