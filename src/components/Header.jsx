@@ -147,7 +147,7 @@ export default function Header() {
 
       {/* Mobile Nav */}
       <div
-        className={`lg:hidden fixed inset-0 top-[72px] bg-dark/98 backdrop-blur-2xl transition-all duration-300 ${
+        className={`lg:hidden absolute inset-x-0 top-full min-h-svh bg-dark/98 backdrop-blur-2xl transition-all duration-300 ${
           mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"
         }`}
       >

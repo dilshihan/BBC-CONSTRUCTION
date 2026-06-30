@@ -28,6 +28,8 @@ export default function HeroScroll() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const frameIndexRef = useRef(0);
+  const mixRef = useRef(0);
+  const prevFloatPosRef = useRef(0);
   const rafRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [imagesCache, setImagesCache] = useState([]);
@@ -82,15 +84,19 @@ export default function HeroScroll() {
   }, [totalFrames]);
 
   // Draw frame on Canvas with object-fit: cover logic and crisp scaling
-  // Only resizes canvas when dimensions actually change (avoids re-paint thrashing)
+  // Blends between adjacent frames using mixRef for smooth transitions
   const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas || !loaded || imagesCache.length === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const img = imagesCache[frameIndexRef.current] || imagesCache[0];
-    if (!img) return;
+    const idx = frameIndexRef.current;
+    const mix = mixRef.current;
+    const currentImg = imagesCache[idx] || imagesCache[0];
+    const nextIdx = Math.min(idx + 1, imagesCache.length - 1);
+    const nextImg = imagesCache[nextIdx];
+    if (!currentImg) return;
 
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
@@ -102,7 +108,7 @@ export default function HeroScroll() {
       canvas.height = targetH;
     }
 
-    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const imgRatio = currentImg.naturalWidth / currentImg.naturalHeight;
     const canvasRatio = targetW / targetH;
 
     let drawW = targetW, drawH = targetH;
@@ -117,16 +123,33 @@ export default function HeroScroll() {
     }
 
     ctx.clearRect(0, 0, targetW, targetH);
-    ctx.drawImage(img, offX, offY, drawW, drawH);
+    ctx.drawImage(currentImg, offX, offY, drawW, drawH);
+    if (mix > 0.005 && nextImg) {
+      ctx.globalAlpha = mix;
+      ctx.drawImage(nextImg, offX, offY, drawW, drawH);
+      ctx.globalAlpha = 1;
+    }
   }, [loaded, imagesCache]);
 
   // Drive the image sequence from smoothed scroll progress.
-  // Uses a ref + rAF to avoid React re-renders on every scroll event.
+  // Speed-caps to prevent jarring fast-forward, and blends frames for smooth slow-scroll.
   useMotionValueEvent(smoothProgress, "change", (latest) => {
     if (totalFrames === 0) return;
-    const idx = Math.min(Math.floor(latest * totalFrames), totalFrames - 1);
-    if (idx === frameIndexRef.current) return;
+    const maxFramesPerUpdate = 3;
+    const targetFloatPos = latest * totalFrames;
+    const prevFloatPos = prevFloatPosRef.current;
+    let floatPos = targetFloatPos;
+    if (targetFloatPos - prevFloatPos > maxFramesPerUpdate) {
+      floatPos = prevFloatPos + maxFramesPerUpdate;
+    } else if (prevFloatPos - targetFloatPos > maxFramesPerUpdate) {
+      floatPos = prevFloatPos - maxFramesPerUpdate;
+    }
+    prevFloatPosRef.current = floatPos;
+    const idx = Math.min(Math.floor(floatPos), totalFrames - 1);
+    const mix = floatPos - Math.floor(floatPos);
+    if (idx === frameIndexRef.current && Math.abs(mix - mixRef.current) < 0.005) return;
     frameIndexRef.current = idx;
+    mixRef.current = mix;
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(drawFrame);
   });
