@@ -8,7 +8,6 @@ import {
   useMotionValueEvent,
 } from "framer-motion";
 import { ArrowRight, Play, Shield, Building2, Clock, Award } from "lucide-react";
-import { siteInfo } from "../data/siteData";
 
 const frameModules = import.meta.glob("/src/assets/herosection/*.png", {
   eager: true,
@@ -24,6 +23,8 @@ const frameUrls = Object.entries(frameModules)
   .sort(([a], [b]) => extractFrameNumber(a) - extractFrameNumber(b))
   .map(([, url]) => url);
 
+const firstFrameUrl = frameUrls.length > 0 ? frameUrls[0] : "";
+
 export default function HeroScroll() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -31,8 +32,8 @@ export default function HeroScroll() {
   const mixRef = useRef(0);
   const prevFloatPosRef = useRef(0);
   const rafRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
   const [imagesCache, setImagesCache] = useState([]);
+  const [canvasReady, setCanvasReady] = useState(false);
 
   const totalFrames = frameUrls.length;
 
@@ -41,7 +42,6 @@ export default function HeroScroll() {
     offset: ["start start", "end end"],
   });
 
-  // Apple-like inertial smoothing for scroll-driven values
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 80,
     damping: 25,
@@ -49,45 +49,37 @@ export default function HeroScroll() {
     restDelta: 0.001,
   });
 
-  // Preload all sequence frames so the scroll-linked animation is smooth.
+  // Progressive image loading — show first frame as soon as decoded, collect the rest
   useEffect(() => {
-    if (totalFrames === 0) {
-      setLoaded(true);
-      return;
-    }
+    if (totalFrames === 0) return;
 
-    let loadedCount = 0;
-    const cache = frameUrls.map((src) => {
+    const cache = [];
+    let firstReady = false;
+
+    frameUrls.forEach((src, i) => {
       const img = new Image();
       img.src = src;
       img.onload = () => {
-        loadedCount += 1;
-        if (loadedCount >= totalFrames) setLoaded(true);
+        if (i === 0 && !firstReady) {
+          firstReady = true;
+          setCanvasReady(true);
+        }
       };
       img.onerror = () => {
-        loadedCount += 1;
-        if (loadedCount >= totalFrames) setLoaded(true);
+        if (i === 0 && !firstReady) {
+          firstReady = true;
+          setCanvasReady(true);
+        }
       };
-      return img;
+      cache.push(img);
     });
 
     setImagesCache(cache);
-    const fallbackTimer = setTimeout(() => setLoaded(true), 2500);
-
-    return () => {
-      clearTimeout(fallbackTimer);
-      cache.forEach((img) => {
-        img.onload = null;
-        img.onerror = null;
-      });
-    };
   }, [totalFrames]);
 
-  // Draw frame on Canvas with object-fit: cover logic and crisp scaling
-  // Blends between adjacent frames using mixRef for smooth transitions
   const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !loaded || imagesCache.length === 0) return;
+    if (!canvas || imagesCache.length === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -96,7 +88,8 @@ export default function HeroScroll() {
     const currentImg = imagesCache[idx] || imagesCache[0];
     const nextIdx = Math.min(idx + 1, imagesCache.length - 1);
     const nextImg = imagesCache[nextIdx];
-    if (!currentImg) return;
+    const img = currentImg || imagesCache[0];
+    if (!img || !img.complete || !img.naturalWidth) return;
 
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
@@ -108,7 +101,7 @@ export default function HeroScroll() {
       canvas.height = targetH;
     }
 
-    const imgRatio = currentImg.naturalWidth / currentImg.naturalHeight;
+    const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = targetW / targetH;
 
     let drawW = targetW, drawH = targetH;
@@ -123,13 +116,13 @@ export default function HeroScroll() {
     }
 
     ctx.clearRect(0, 0, targetW, targetH);
-    ctx.drawImage(currentImg, offX, offY, drawW, drawH);
-    if (mix > 0.005 && nextImg) {
+    ctx.drawImage(img, offX, offY, drawW, drawH);
+    if (mix > 0.005 && nextImg && nextImg.complete) {
       ctx.globalAlpha = mix;
       ctx.drawImage(nextImg, offX, offY, drawW, drawH);
       ctx.globalAlpha = 1;
     }
-  }, [loaded, imagesCache]);
+  }, [imagesCache]);
 
   // Drive the image sequence from smoothed scroll progress.
   // Speed-caps to prevent jarring fast-forward, and blends frames for smooth slow-scroll.
@@ -190,15 +183,31 @@ export default function HeroScroll() {
 
   return (
     <section ref={containerRef} className="relative h-[300svh]">
-      <div className="sticky top-0 h-svh w-full overflow-hidden bg-dark flex items-center justify-center">
-        {/* HTML5 Canvas background sequence */}
+      <div
+        className="sticky top-0 h-svh w-full overflow-hidden bg-dark flex items-center justify-center"
+        style={
+          firstFrameUrl
+            ? {
+                backgroundImage: `url(${firstFrameUrl})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : undefined
+        }
+      >
+        {/* Canvas overlay — fades in once first frame is decoded */}
         <motion.div
           className="absolute inset-0 z-0 will-change-transform"
-          style={{ scale: imageScale, y: imageY }}
+          style={{
+            scale: imageScale,
+            y: imageY,
+            opacity: canvasReady ? 1 : 0,
+            transition: "opacity 0.8s ease",
+          }}
         >
           <canvas
             ref={canvasRef}
-            className="w-full h-full block object-cover"
+            className="w-full h-full block"
           />
         </motion.div>
 
@@ -211,14 +220,6 @@ export default function HeroScroll() {
           <div className="absolute -top-20 -left-20 w-[40rem] h-[40rem] rounded-full bg-brand/10 blur-[80px] animate-pulse-glow" />
           <div className="absolute top-1/2 -right-32 w-[32rem] h-[32rem] rounded-full bg-secondary/10 blur-[60px] animate-pulse-glow" style={{ animationDelay: "2s" }} />
         </div>
-
-        {/* Loading state */}
-        {!loaded && (
-          <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center bg-dark/85 backdrop-blur-sm">
-            <div className="w-12 h-12 rounded-full border-2 border-brand/30 border-t-brand animate-spin" />
-            <p className="mt-4 text-sm text-gray tracking-wider uppercase">Loading sequence</p>
-          </div>
-        )}
 
         {/* Main content — no card, just floating text */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
