@@ -5,7 +5,6 @@ import {
   useScroll,
   useTransform,
   useSpring,
-  useMotionValueEvent,
 } from "framer-motion";
 import { ArrowRight, Play, Shield, Building2, Clock, Award } from "lucide-react";
 
@@ -30,10 +29,42 @@ export default function HeroScroll() {
   const canvasRef = useRef(null);
   const frameIndexRef = useRef(0);
   const mixRef = useRef(0);
-  const prevFloatPosRef = useRef(0);
   const rafRef = useRef(null);
+  const canvasSizeRef = useRef({ w: 0, h: 0 });
+  const exploringRef = useRef(false);
+  const exploreStartTimeRef = useRef(0);
+  const exploreStartProgressRef = useRef(0);
+  const exploreCompleteRef = useRef(false);
+
   const [imagesCache, setImagesCache] = useState([]);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [exploring, setExploring] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const handleExploreMore = useCallback(() => {
+    if (exploringRef.current) return;
+    exploringRef.current = true;
+    exploreCompleteRef.current = false;
+    exploreStartTimeRef.current = performance.now();
+    exploreStartProgressRef.current = displayProgress.current;
+    setExploring(true);
+  }, []);
+
+  const handleScrollCueClick = useCallback(() => {
+    const nextSection = containerRef.current?.nextElementSibling;
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
 
   const totalFrames = frameUrls.length;
 
@@ -43,11 +74,21 @@ export default function HeroScroll() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
+    stiffness: 15,
     damping: 25,
-    mass: 0.5,
-    restDelta: 0.001,
+    mass: 4,
+    restDelta: 0.0005,
   });
+
+  // Reset explore status when scroll is at the top
+  useEffect(() => {
+    const unsubscribe = scrollYProgress.on("change", (latest) => {
+      if (latest === 0) {
+        exploreCompleteRef.current = false;
+      }
+    });
+    return () => unsubscribe();
+  }, [scrollYProgress]);
 
   // Progressive image loading — show first frame as soon as decoded, collect the rest
   useEffect(() => {
@@ -83,6 +124,9 @@ export default function HeroScroll() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const { w, h } = canvasSizeRef.current;
+    if (w === 0 || h === 0) return;
+
     const idx = frameIndexRef.current;
     const mix = mixRef.current;
     const currentImg = imagesCache[idx] || imagesCache[0];
@@ -91,76 +135,117 @@ export default function HeroScroll() {
     const img = currentImg || imagesCache[0];
     if (!img || !img.complete || !img.naturalWidth) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const targetW = rect.width * dpr;
-    const targetH = rect.height * dpr;
-
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
-
     const imgRatio = img.naturalWidth / img.naturalHeight;
-    const canvasRatio = targetW / targetH;
+    const canvasRatio = w / h;
 
-    let drawW = targetW, drawH = targetH;
+    let drawW = w, drawH = h;
     let offX = 0, offY = 0;
 
     if (imgRatio > canvasRatio) {
-      drawW = targetH * imgRatio;
-      offX = (targetW - drawW) / 2;
+      drawW = h * imgRatio;
+      offX = (w - drawW) / 2;
     } else {
-      drawH = targetW / imgRatio;
-      offY = (targetH - drawH) / 2;
+      drawH = w / imgRatio;
+      offY = (h - drawH) / 2;
     }
 
-    ctx.clearRect(0, 0, targetW, targetH);
+    ctx.clearRect(0, 0, w, h);
     ctx.drawImage(img, offX, offY, drawW, drawH);
-    if (mix > 0.005 && nextImg && nextImg.complete) {
+    if (mix > 0.005 && nextImg && nextImg.complete && !isMobile && !exploringRef.current) {
       ctx.globalAlpha = mix;
       ctx.drawImage(nextImg, offX, offY, drawW, drawH);
       ctx.globalAlpha = 1;
     }
-  }, [imagesCache]);
+  }, [imagesCache, isMobile]);
 
-  // Drive the image sequence from smoothed scroll progress.
-  // Speed-caps to prevent jarring fast-forward, and blends frames for smooth slow-scroll.
-  useMotionValueEvent(smoothProgress, "change", (latest) => {
+  // Rate-limited frame progression — caps how fast frames can advance per frame
+  // so that fast scrolling doesn't race through the sequence.
+  const displayProgress = useRef(0);
+  const maxFrameSpeed = useRef(0.001); // Slower, capped speed for buttery feel
+
+  useEffect(() => {
     if (totalFrames === 0) return;
-    const maxFramesPerUpdate = 3;
-    const targetFloatPos = latest * totalFrames;
-    const prevFloatPos = prevFloatPosRef.current;
-    let floatPos = targetFloatPos;
-    if (targetFloatPos - prevFloatPos > maxFramesPerUpdate) {
-      floatPos = prevFloatPos + maxFramesPerUpdate;
-    } else if (prevFloatPos - targetFloatPos > maxFramesPerUpdate) {
-      floatPos = prevFloatPos - maxFramesPerUpdate;
-    }
-    prevFloatPosRef.current = floatPos;
-    const idx = Math.min(Math.floor(floatPos), totalFrames - 1);
-    const mix = floatPos - Math.floor(floatPos);
-    if (idx === frameIndexRef.current && Math.abs(mix - mixRef.current) < 0.005) return;
-    frameIndexRef.current = idx;
-    mixRef.current = mix;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(drawFrame);
-  });
 
-  // ResizeObserver for canvas — much more efficient than window resize listener
+    let loopId;
+    const loop = () => {
+      const raw = smoothProgress.get();
+      const cur = displayProgress.current;
+
+      if (isMobile) {
+        // Continuous video loop on mobile (12 seconds duration per full play)
+        const duration = 12000;
+        const elapsed = performance.now() % duration;
+        displayProgress.current = elapsed / duration;
+      } else if (exploringRef.current) {
+        const elapsed = performance.now() - exploreStartTimeRef.current;
+        const duration = 6000; // Slower, smoother 6 seconds duration
+        const t = Math.min(elapsed / duration, 1);
+        // Beautiful ease-in-out cubic curve
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        displayProgress.current = exploreStartProgressRef.current + (1.0 - exploreStartProgressRef.current) * eased;
+
+        if (t >= 1 && !exploreCompleteRef.current) {
+          exploreCompleteRef.current = true;
+          exploringRef.current = false;
+          setExploring(false);
+          setTimeout(() => {
+            const nextSection = containerRef.current?.nextElementSibling;
+            if (nextSection) {
+              nextSection.scrollIntoView({ behavior: "smooth" });
+            }
+          }, 400);
+        }
+      } else {
+        const diff = raw - cur;
+        if (Math.abs(diff) > 0.0005) {
+          const step = Math.sign(diff) * Math.min(Math.abs(diff), maxFrameSpeed.current);
+          displayProgress.current = cur + step;
+        }
+      }
+
+      const floatPos = displayProgress.current * totalFrames;
+      const idx = Math.min(Math.floor(floatPos), totalFrames - 1);
+      const mix = floatPos - Math.floor(floatPos);
+
+      if (idx !== frameIndexRef.current || Math.abs(mix - mixRef.current) >= 0.005) {
+        frameIndexRef.current = idx;
+        mixRef.current = mix;
+        drawFrame();
+      }
+
+      loopId = requestAnimationFrame(loop);
+    };
+    loopId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(loopId);
+  }, [totalFrames, smoothProgress, drawFrame, isMobile]);
+
+  // ResizeObserver — updates cached canvas size to avoid layout thrashing in draw loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const observer = new ResizeObserver(() => {
+    const updateSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasSizeRef.current = { w: rect.width * dpr, h: rect.height * dpr };
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(drawFrame);
-    });
+    };
+    const observer = new ResizeObserver(updateSize);
     observer.observe(canvas);
+    updateSize();
     return () => observer.disconnect();
   }, [drawFrame]);
 
   // Mount — initial draw
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasSizeRef.current = { w: rect.width * dpr, h: rect.height * dpr };
+    }
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(drawFrame);
   }, [drawFrame]);
@@ -182,16 +267,23 @@ export default function HeroScroll() {
   const scrollCueOpacity = useTransform(smoothProgress, [0, 0.18], [1, 0]);
 
   return (
-    <section ref={containerRef} className="relative h-[300svh]">
+    <section
+      ref={containerRef}
+      className={isMobile ? "relative h-svh" : "relative h-[300svh]"}
+    >
       <div
-        className="sticky top-0 h-svh w-full overflow-hidden bg-dark flex items-center justify-center"
+        className={
+          isMobile
+            ? "relative h-full w-full overflow-hidden bg-dark flex items-center justify-center"
+            : "sticky top-0 h-svh w-full overflow-hidden bg-dark flex items-center justify-center"
+        }
         style={
           firstFrameUrl
             ? {
-                backgroundImage: `url(${firstFrameUrl})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
+              backgroundImage: `url(${firstFrameUrl})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
             : undefined
         }
       >
@@ -199,8 +291,8 @@ export default function HeroScroll() {
         <motion.div
           className="absolute inset-0 z-0 will-change-transform"
           style={{
-            scale: imageScale,
-            y: imageY,
+            scale: isMobile ? 1 : imageScale,
+            y: isMobile ? 0 : imageY,
             opacity: canvasReady ? 1 : 0,
             transition: "opacity 0.8s ease",
           }}
@@ -225,7 +317,7 @@ export default function HeroScroll() {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl text-center lg:text-left">
             <motion.h1
-              style={{ y: titleY, opacity: titleOpacity }}
+              style={isMobile ? { y: 0, opacity: 1 } : { y: titleY, opacity: titleOpacity }}
               className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.1] tracking-tight will-change-transform drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)]"
             >
               BUILDING THE <br />
@@ -233,14 +325,14 @@ export default function HeroScroll() {
             </motion.h1>
 
             <motion.p
-              style={{ x: tagX, opacity: tagOpacity }}
+              style={isMobile ? { x: 0, opacity: 1 } : { x: tagX, opacity: tagOpacity }}
               className="text-sm sm:text-base font-semibold tracking-wider uppercase text-brand mb-8 will-change-transform drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]"
             >
               Premium Steel & Infrastructure Contractor
             </motion.p>
 
             <motion.div
-              style={{ y: buttonsY, opacity: buttonsOpacity }}
+              style={isMobile ? { y: 0, opacity: 1 } : { y: buttonsY, opacity: buttonsOpacity }}
               className="flex flex-col sm:flex-row items-center lg:items-start gap-4 will-change-transform"
             >
               <Link
@@ -261,15 +353,27 @@ export default function HeroScroll() {
           </div>
         </div>
 
-        {/* Bottom scroll cue */}
+        {/* Bottom scroll cue / Explore More — mobile only */}
         <motion.div
-          style={{ opacity: scrollCueOpacity }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 md:hidden"
+          style={{ opacity: exploring ? 0 : scrollCueOpacity }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 md:hidden"
         >
-          <span className="text-[10px] text-gray uppercase tracking-widest">Scroll</span>
-          <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1">
-            <div className="w-1 h-2 rounded-full bg-brand animate-bounce" />
-          </div>
+          <motion.button
+            onClick={isMobile ? handleScrollCueClick : handleExploreMore}
+            whileTap={{ scale: 0.92 }}
+            className="flex flex-col items-center gap-2 group cursor-pointer"
+          >
+            <span className="text-[10px] text-gray uppercase tracking-widest group-hover:text-brand transition-colors">
+              Explore More
+            </span>
+            <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1 group-hover:border-brand/40 transition-colors">
+              <motion.div
+                className="w-1 h-2 rounded-full bg-brand"
+                animate={{ y: [0, 6, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </div>
+          </motion.button>
         </motion.div>
 
         {/* Feature chips strip */}
